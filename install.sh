@@ -216,15 +216,22 @@ detect_arch() {
 }
 
 asset_name_for_current_platform() {
-  local arch
+  local arch os
   arch="$(detect_arch)" || fail "Unsupported architecture: $(uname -m)"
+  os="$(uname -s)"
 
-  case "$(uname -s)" in
-    Linux)
-      printf 'linux-%s.tar.gz\n' "$arch"
+  case "${os}:${arch}" in
+    Linux:x64)
+      printf 'linux-x64.tar.gz\n'
       ;;
-    Darwin)
-      printf 'macos-%s.zip\n' "$arch"
+    Linux:arm64)
+      fail "Unsupported architecture: $(uname -m). Current Linux releases ship only linux-x64.tar.gz."
+      ;;
+    Darwin:x64)
+      printf 'macos-x64.zip\n'
+      ;;
+    Darwin:arm64)
+      printf 'macos-arm64.zip\n'
       ;;
     *)
       return 1
@@ -298,38 +305,40 @@ extract_archive() {
 }
 
 download_and_install_binary() {
-  local tag="$1"
-  local asset archive_url checksums_url tmp_dir archive_path checksums_path candidate tmp_binary
+  (
+    local tag="$1"
+    local asset archive_url checksums_url tmp_dir archive_path checksums_path candidate tmp_binary
 
-  mkdir -p "$BIN_DIR" "$STATE_DIR"
-  asset="$(asset_name_for_current_platform)" || fail "Unsupported operating system: $(uname -s)"
-  archive_url="https://github.com/${RELEASE_REPO}/releases/download/${tag}/${asset}"
-  checksums_url="https://github.com/${RELEASE_REPO}/releases/download/${tag}/${CHECKSUMS_NAME}"
-  tmp_dir="$(make_temp_dir)"
+    mkdir -p "$BIN_DIR" "$STATE_DIR"
+    asset="$(asset_name_for_current_platform)" || fail "Unsupported operating system: $(uname -s)"
+    archive_url="https://github.com/${RELEASE_REPO}/releases/download/${tag}/${asset}"
+    checksums_url="https://github.com/${RELEASE_REPO}/releases/download/${tag}/${CHECKSUMS_NAME}"
+    tmp_dir="$(make_temp_dir)"
 
-  cleanup_tmp_dir() {
-    rm -rf "$tmp_dir"
-  }
-  trap cleanup_tmp_dir RETURN
+    cleanup_tmp_dir() {
+      rm -rf "$tmp_dir"
+    }
+    trap cleanup_tmp_dir EXIT
 
-  archive_path="${tmp_dir}/${asset##*/}"
-  checksums_path="${tmp_dir}/${CHECKSUMS_NAME}"
+    archive_path="${tmp_dir}/${asset##*/}"
+    checksums_path="${tmp_dir}/${CHECKSUMS_NAME}"
 
-  log "Installing FlipBook ${tag}..."
-  curl -fL --connect-timeout 20 -o "$archive_path" "$archive_url"
-  curl -fL --connect-timeout 20 -o "$checksums_path" "$checksums_url"
-  verify_archive_checksum "$archive_path" "$asset" "$checksums_path"
-  extract_archive "$archive_path" "$tmp_dir"
+    log "Installing FlipBook ${tag}..."
+    curl -fL --connect-timeout 20 -o "$archive_path" "$archive_url"
+    curl -fL --connect-timeout 20 -o "$checksums_path" "$checksums_url"
+    verify_archive_checksum "$archive_path" "$asset" "$checksums_path"
+    extract_archive "$archive_path" "$tmp_dir"
 
-  candidate="$(find "$tmp_dir" -type f \( -name 'flipbook' -o -name 'flipbook-cli' \) | head -n 1)"
-  [[ -n "$candidate" ]] || fail "Downloaded archive did not contain the FlipBook binary."
+    candidate="$(find "$tmp_dir" -type f \( -name 'flipbook' -o -name 'flipbook-cli' \) | head -n 1)"
+    [[ -n "$candidate" ]] || fail "Downloaded archive did not contain the FlipBook binary."
 
-  tmp_binary="${BINARY_PATH}.tmp"
-  cp "$candidate" "$tmp_binary"
-  chmod +x "$tmp_binary"
-  mv "$tmp_binary" "$BINARY_PATH"
-  printf '%s\n' "$tag" > "${STATE_DIR}/installed-tag"
-  date +%s > "$LAST_UPDATE_FILE"
+    tmp_binary="${BINARY_PATH}.tmp"
+    cp "$candidate" "$tmp_binary"
+    chmod +x "$tmp_binary"
+    mv "$tmp_binary" "$BINARY_PATH"
+    printf '%s\n' "$tag" > "${STATE_DIR}/installed-tag"
+    date +%s > "$LAST_UPDATE_FILE"
+  )
 }
 
 should_check_for_updates() {

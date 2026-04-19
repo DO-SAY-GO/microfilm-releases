@@ -95,7 +95,14 @@ function Get-AssetArch {
 
 function Get-AssetName {
     $arch = Get-AssetArch
-    return "windows-$arch.zip"
+    switch ($arch) {
+        "x64" { return "windows-x64.zip" }
+        "arm64" {
+            # Current releases ship only the Windows x64 build; Windows on Arm can run it via emulation.
+            return "windows-x64.zip"
+        }
+        default { throw "Unsupported architecture: $arch" }
+    }
 }
 
 function Get-LocalVersionTag {
@@ -199,7 +206,7 @@ function Download-And-InstallBinary {
     $archiveName = Get-AssetName
     $downloadUrl = "https://github.com/$ReleaseRepo/releases/download/$Tag/$archiveName"
     $checksumsUrl = "https://github.com/$ReleaseRepo/releases/download/$Tag/$ChecksumsName"
-    $tempRoot = Join-Path $env:TEMP ("flipbook-" + [guid]::NewGuid().ToString("N"))
+    $tempRoot = Join-Path ([IO.Path]::GetTempPath()) ("flipbook-" + [guid]::NewGuid().ToString("N"))
     $archivePath = Join-Path $tempRoot $archiveName
     $checksumsPath = Join-Path $tempRoot $ChecksumsName
     $extractDir = Join-Path $tempRoot "extract"
