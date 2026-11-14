@@ -4,7 +4,7 @@ A fast, static sales page for the Microfilm product.
 
 ## Structure
 
-- `index.html`: Minimal shell and metadata placeholders.
+- `index.html`: Page shell with crawler-readable social metadata. Keep the static metadata in sync with `messages.js`.
 - `messages.js`: Canonical copy store for visible page text, metadata, demos, pricing, FAQs, and links.
 - `app.js`: DOM rendering logic that prints the page from `messages.js` on load.
 - `styles.css`: All styling, zero dependencies, responsive, custom properties.

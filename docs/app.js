@@ -45,10 +45,10 @@ function renderMeta(messages) {
     setMeta('meta[property="og:title"]', messages.meta.ogTitle);
     setMeta('meta[property="og:description"]', messages.meta.ogDescription);
     setMeta('meta[property="og:image"]', messages.meta.image);
-    setMeta('meta[property="twitter:url"]', messages.meta.url);
-    setMeta('meta[property="twitter:title"]', messages.meta.ogTitle);
-    setMeta('meta[property="twitter:description"]', messages.meta.ogDescription);
-    setMeta('meta[property="twitter:image"]', messages.meta.image);
+    setMeta('meta[name="twitter:url"]', messages.meta.url);
+    setMeta('meta[name="twitter:title"]', messages.meta.ogTitle);
+    setMeta('meta[name="twitter:description"]', messages.meta.ogDescription);
+    setMeta('meta[name="twitter:image"]', messages.meta.image);
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) canonical.href = copyText(messages.meta.url);
 

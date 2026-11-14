@@ -28,7 +28,7 @@ export const siteMessages = {
         image: {
             purpose: 'Social preview image URL.',
             audience: 'social cards',
-            current_copy: 'https://microfilm.browserbox.io/assets/branding/microfilm-mark-512.png',
+            current_copy: 'https://microfilm.browserbox.io/assets/branding/social-card-v1.png',
         },
     },
     brand: {
