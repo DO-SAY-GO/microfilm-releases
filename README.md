@@ -18,7 +18,7 @@ the editable product site at <https://microfilm.browserbox.io>.
 Microfilm turns source media into a polished static viewer you can share as a URL.
 Give it one document, one video, an image directory, a whole folder of mixed assets,
 or a BrowserBox-recorded web session; it renders pages/frames, writes a static site,
-and can upload that site to Cloudflare Pages.
+and can upload that site to Cloudflare Pages. [Evaluate BrowserBox](https://browserbox.io/go/gh-microfilm-releases-readme?to=evaluate).
 
 The viewer is built for fast inspection: thumbnail-to-full-frame loading, scrubbing
 from the slider, the viewport, or the canvas filmstrip (drag, wheel, or click it),
