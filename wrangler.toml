@@ -1,0 +1,7 @@
+name = "microfilm-releases"
+compatibility_date = "2026-10-23"
+pages_build_output_dir = "docs"
+
+[[r2_buckets]]
+binding = "RELEASES"
+bucket_name = "tdf-releases"
