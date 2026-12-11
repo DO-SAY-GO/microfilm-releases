@@ -102,6 +102,6 @@ files build locally but skip Cloudflare Pages deployment unless you pass `--forc
 - Microfilm deploys with Wrangler as a subprocess; it does not reimplement Wrangler.
 - Missing runtime tools such as FFmpeg, Poppler, Node.js, and Wrangler are installed or
   prompted for when needed.
-- Browser session recording requires BrowserBox from <https://browserbox.io>.
+- Browser session recording requires BrowserBox (needs a license key): <https://browserbox.io/go/gh-microfilm-releases-readme-bbx?to=evaluate>.
 
 Primary site: <https://microfilm.browserbox.io>
